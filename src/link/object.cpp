@@ -193,6 +193,10 @@ static void readSymbol(
 		if (sectionID == -1) {
 			symbol.data = value;
 		} else {
+			if (value < 0 || value > section.size) {
+				fatal("%s: `%s` has invalid offset %" PRId32, fileName, symbol.name.c_str(), value);
+			}
+
 			symbol.data = Label{
 			    .sectionID = sectionID,
 			    .offset = value,

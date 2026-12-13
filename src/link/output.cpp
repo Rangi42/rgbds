@@ -355,7 +355,9 @@ static void writeSymBank(SortedSections const &bankSections, SectionType type, u
 				    parentSym && std::holds_alternative<Label>(parentSym->data)) {
 					Label const &parentLabel = std::get<Label>(parentSym->data);
 					Section const &parentSection = *parentLabel.section;
-					parentAddr = static_cast<uint16_t>(parentLabel.offset + parentSection.org);
+					parentAddr = static_cast<uint16_t>(
+					    static_cast<uint32_t>(parentLabel.offset) + parentSection.org
+					);
 				}
 			}
 			symList.push_back({.sym = sym, .addr = addr, .parentAddr = parentAddr});
@@ -448,7 +450,9 @@ static void writeMapSymbols(Section const &sect) {
 				announced = true;
 			}
 			assume(std::holds_alternative<Label>(sym->data));
-			uint16_t addr = static_cast<uint16_t>(std::get<Label>(sym->data).offset + sect.org);
+			uint16_t addr = static_cast<uint16_t>(
+			    std::get<Label>(static_cast<uint32_t>(sym->data).offset) + sect.org
+			);
 			// Space matches "\tSECTION: $xxxx ..."
 			fprintf(mapFile, "\t         $%04" PRIx16 " = ", addr);
 			writeSymName(sym->name, mapFile);
